@@ -88,11 +88,14 @@ export default function DashboardPage() {
         method: 'POST',
         headers: { Authorization: `Bearer ${token}` },
       })
-      if (!response.ok) throw new Error()
       const data = await response.json()
+      if (!response.ok) {
+        const msg = data?.error || 'Analysis failed'
+        throw new Error(msg)
+      }
       router.push(`/results/${data.result_id}`)
-    } catch {
-      alert('Analysis failed')
+    } catch (err: any) {
+      alert(err?.message || 'Analysis failed. Check server logs for details.')
     } finally {
       setAnalyzingId(null)
     }

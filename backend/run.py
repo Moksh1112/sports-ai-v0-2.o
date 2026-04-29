@@ -12,7 +12,6 @@ if __name__ == '__main__':
     
     host = os.getenv('API_HOST', '0.0.0.0')
     port = int(os.getenv('API_PORT', 5000))
-    
     print(f"[v0] Starting Football Analysis API on {host}:{port}")
     print(f"[v0] Environment: {config_name}")
     print(f"[v0] API available at http://localhost:{port}")

@@ -68,6 +68,11 @@ export default function PlayerDetailPage() {
   const [loading, setLoading] = useState(true)
   const [activeTab, setActiveTab] = useState<'overview' | 'videos' | 'feedback'>('overview')
 
+  // Video viewing
+  const [isVideoOpen, setIsVideoOpen] = useState(false)
+  const [currentVideoUrl, setCurrentVideoUrl] = useState<string | null>(null)
+  const [videoLoading, setVideoLoading] = useState(false)
+
   // Feedback form
   const [feedbackText, setFeedbackText] = useState('')
   const [feedbackRating, setFeedbackRating] = useState(0)
@@ -129,6 +134,39 @@ export default function PlayerDetailPage() {
       console.error('Feedback error:', err)
     } finally {
       setSubmitting(false)
+    }
+  }
+
+  const viewVideo = async (videoId: string) => {
+    if (!token) return
+    setVideoLoading(true)
+    try {
+      const res = await fetch(`http://localhost:5000/api/videos/${videoId}/file`, {
+        headers: { Authorization: `Bearer ${token}` },
+      })
+
+      if (!res.ok) {
+        console.error('Could not fetch video', res.status)
+        setVideoLoading(false)
+        return
+      }
+
+      const blob = await res.blob()
+      const url = URL.createObjectURL(blob)
+      setCurrentVideoUrl(url)
+      setIsVideoOpen(true)
+    } catch (err) {
+      console.error('Video fetch error:', err)
+    } finally {
+      setVideoLoading(false)
+    }
+  }
+
+  const closeVideo = () => {
+    setIsVideoOpen(false)
+    if (currentVideoUrl) {
+      URL.revokeObjectURL(currentVideoUrl)
+      setCurrentVideoUrl(null)
     }
   }
 
@@ -228,11 +266,10 @@ export default function PlayerDetailPage() {
           <button
             key={tab}
             onClick={() => setActiveTab(tab)}
-            className={`px-5 py-2.5 text-sm font-medium rounded-t-xl transition-all border-b-2 ${
-              activeTab === tab
+            className={`px-5 py-2.5 text-sm font-medium rounded-t-xl transition-all border-b-2 ${activeTab === tab
                 ? 'text-emerald-400 border-emerald-400 bg-emerald-500/5'
                 : 'text-gray-500 border-transparent hover:text-gray-300'
-            }`}
+              }`}
           >
             {tab.charAt(0).toUpperCase() + tab.slice(1)}
           </button>
@@ -344,11 +381,10 @@ export default function PlayerDetailPage() {
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-3 mb-1">
                     <h3 className="text-sm font-semibold text-white truncate">{v.title}</h3>
-                    <span className={`text-[10px] px-2 py-0.5 rounded-full font-medium border ${
-                      v.status === 'analyzed'
+                    <span className={`text-[10px] px-2 py-0.5 rounded-full font-medium border ${v.status === 'analyzed'
                         ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30'
                         : 'bg-blue-500/10 text-blue-400 border-blue-500/30'
-                    }`}>
+                      }`}>
                       {v.status}
                     </span>
                   </div>
@@ -359,16 +395,46 @@ export default function PlayerDetailPage() {
                     {v.feedback_count > 0 && <span className="flex items-center gap-1"><MessageSquare size={12} /> {v.feedback_count} feedback</span>}
                   </div>
                 </div>
-                {v.metrics && (
-                  <div className="flex gap-2 text-xs">
-                    <span className="px-2 py-1 bg-blue-500/10 text-blue-400 rounded-lg">Speed: {v.metrics.average_speed}</span>
-                    <span className="px-2 py-1 bg-emerald-500/10 text-emerald-400 rounded-lg">Balance: {v.metrics.balance_score}</span>
-                    <span className="px-2 py-1 bg-purple-500/10 text-purple-400 rounded-lg">Agility: {v.metrics.agility_score}</span>
+                <div className="flex items-center gap-2">
+                  {v.metrics && (
+                    <div className="hidden md:flex gap-2 text-xs mr-4">
+                      <span className="px-2 py-1 bg-blue-500/10 text-blue-400 rounded-lg">Speed: {v.metrics.average_speed}</span>
+                      <span className="px-2 py-1 bg-emerald-500/10 text-emerald-400 rounded-lg">Balance: {v.metrics.balance_score}</span>
+                      <span className="px-2 py-1 bg-purple-500/10 text-purple-400 rounded-lg">Agility: {v.metrics.agility_score}</span>
+                    </div>
+                  )}
+
+                  <div className="flex gap-2">
+                    <Button size="sm" variant="outline" onClick={() => viewVideo(v.video_id)}>
+                      <Video size={14} className="mr-2" />
+                      {videoLoading ? 'Loading...' : 'View'}
+                    </Button>
                   </div>
-                )}
+                </div>
               </Card>
             ))
           )}
+        </div>
+      )}
+
+      {/* Video Modal */}
+      {isVideoOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4">
+          <div className="w-full max-w-4xl bg-[#0b1220] rounded-xl overflow-hidden">
+            <div className="flex items-center justify-between p-3 border-b border-gray-800/60">
+              <h3 className="text-sm font-semibold text-white">Video Preview</h3>
+              <div className="flex items-center gap-2">
+                <Button size="sm" variant="ghost" onClick={closeVideo}>Close</Button>
+              </div>
+            </div>
+            <div className="p-4 bg-black">
+              {currentVideoUrl ? (
+                <video src={currentVideoUrl} controls className="w-full h-[60vh] bg-black rounded-md" />
+              ) : (
+                <div className="h-64 flex items-center justify-center text-gray-400">Loading video...</div>
+              )}
+            </div>
+          </div>
         </div>
       )}
 

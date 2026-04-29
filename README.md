@@ -20,12 +20,12 @@ This is a full-stack application with:
 
 ### 1. Setup Backend
 
-```bash
-# Install Python dependencies
-uv init --bare
-uv add flask flask-cors python-dotenv pymongo pydantic werkzeug opencv-python mediapipe numpy bcrypt pyjwt
+Change into the `backend` folder and install Python dependencies there.
 
-# Or use pip
+```bash
+# from project root
+cd backend
+# Install Python dependencies (use your preferred tool/venv)
 pip install -r requirements.txt
 ```
 
@@ -51,11 +51,15 @@ FRONTEND_URL=http://localhost:3000
 
 ### 3. Start Backend
 
+Start the backend from the `backend` folder:
+
 ```bash
+# from project root
+cd backend
 python run.py
 ```
 
-The API will be available at `http://localhost:5000`
+The API will be available at `http://localhost:5000` (by default)
 
 API endpoints:
 - `POST /api/auth/register` - Create account
@@ -67,51 +71,35 @@ API endpoints:
 
 ### 4. Setup Frontend
 
-```bash
-# Install dependencies
-pnpm install
+Change into the `frontend` folder and install dependencies there:
 
-# Create .env.local (optional, defaults work locally)
-# API_URL=http://localhost:5000
+```bash
+# from project root
+cd frontend
+pnpm install   # or `npm install`
 
 # Start dev server
-pnpm dev
+pnpm dev       # or `npm run dev`
 ```
 
-The frontend will be available at `http://localhost:3000`
+The frontend will be available at `http://localhost:3000` (or next available port)
 
 ## Project Structure
 
 ```
 .
-├── api/                          # Python Flask backend
-│   ├── app.py                   # Main Flask app
-│   ├── config.py                # Configuration
-│   ├── db.py                    # MongoDB connection
-│   ├── models.py                # Pydantic schemas
-│   ├── auth.py                  # Authentication helpers
-│   ├── analysis.py              # AI analysis engine
-│   ├── routes_auth.py           # Auth endpoints
-│   └── routes_video.py          # Video endpoints
-├── app/                          # Next.js frontend
-│   ├── page.tsx                 # Home page
-│   ├── login/                   # Login page
-│   ├── register/                # Register page
-│   ├── dashboard/               # Main dashboard
-│   ├── results/[id]/            # Results page
-│   ├── api/                     # Next.js API routes (proxy)
-│   ├── layout.tsx               # Root layout
-│   └── globals.css              # Global styles
-├── components/                   # React components
-│   ├── header.tsx               # App header
-│   ├── video-upload-form.tsx    # Upload form
-│   └── ui/                      # shadcn/ui components
-├── lib/                          # Utilities
-│   ├── auth-context.tsx         # Auth state management
-│   └── protected-route.tsx      # Route protection
-├── run.py                        # Flask server entry point
-├── pyproject.toml               # Python dependencies
-└── package.json                 # Node.js dependencies
+├── frontend/                     # Next.js frontend (App Router)
+│   ├── app/                      # Next.js app routes and pages
+│   ├── components/               # React components and UI
+│   ├── public/                   # Static assets
+│   ├── package.json              # Frontend dependencies & scripts
+│   └── next.config.mjs           # Next config (turbopack.root set)
+├── backend/                      # Python Flask backend
+│   ├── api/                      # Flask package (routes, auth, models)
+│   ├── run.py                    # Backend server entry point
+│   └── pyproject.toml            # Python deps (or requirements.txt)
+├── README.md                     # This file
+└── .gitignore
 ```
 
 ## Key Features

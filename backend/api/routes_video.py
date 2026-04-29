@@ -8,6 +8,7 @@ import random
 from api.models import VideoUploadSchema, DrillType
 from api.db import get_db
 from api.config import config as config_obj
+from flask import send_file
 
 video_bp = Blueprint('video', __name__, url_prefix='/api/videos')
 
@@ -288,4 +289,62 @@ def delete_video(video_id):
         return jsonify({'message': 'Video deleted successfully'}), 200
 
     except Exception as e:
+        return jsonify({'error': str(e)}), 500
+
+
+# -----------------------------
+# SERVE VIDEO FILE
+# -----------------------------
+@video_bp.route('/<video_id>/file', methods=['GET'])
+def get_video_file(video_id):
+    try:
+        token = request.headers.get('Authorization', '').replace('Bearer ', '')
+        if not token:
+            return jsonify({'error': 'Unauthorized'}), 401
+
+        from api.config import config
+        from api.auth import AuthHandler
+
+        auth = AuthHandler(secret=config['default'].JWT_SECRET)
+        payload = auth.verify_token(token)
+        if not payload:
+            return jsonify({'error': 'Invalid token'}), 401
+
+        # Validate video id
+        if not ObjectId.is_valid(video_id):
+            return jsonify({'error': 'Invalid video ID'}), 400
+
+        db = get_db()
+        videos = db.get_collection('videos')
+
+        video = videos.find_one({'_id': ObjectId(video_id)})
+        if not video:
+            return jsonify({'error': 'Video not found'}), 404
+
+        # Access control: coach can view any, users can view own
+        role = payload.get('role', 'user')
+        requester_id = payload.get('user_id')
+        owner_id = str(video.get('user_id'))
+
+        if role != 'coach' and requester_id != owner_id:
+            return jsonify({'error': 'Access denied'}), 403
+
+        filepath = video.get('filepath')
+
+        # If the stored filepath doesn't exist (e.g., repo moved), try recomputing
+        if not filepath or not os.path.exists(filepath):
+            # Try using filename inside configured upload folder
+            filename = video.get('filename')
+            if filename:
+                alt_path = os.path.join(config_obj['default'].UPLOAD_FOLDER, filename)
+                if os.path.exists(alt_path):
+                    filepath = alt_path
+
+        if not filepath or not os.path.exists(filepath):
+            return jsonify({'error': 'File not found'}), 404
+
+        return send_file(filepath, conditional=True)
+
+    except Exception as e:
+        print('[SERVE VIDEO ERROR]:', str(e))
         return jsonify({'error': str(e)}), 500
