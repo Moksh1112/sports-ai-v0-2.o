@@ -172,100 +172,171 @@ curl -X POST http://localhost:5000/api/videos/upload \
 ```
 
 ### Analyze Video
+# Football Talent Analysis — Start-to-End Guide
+
+This repository contains a full-stack application for uploading and analyzing football drill videos. The app is split into two clear parts:
+
+- Frontend: Next.js (React) application in the `frontend/` folder.
+- Backend: Flask API in the `backend/` folder serving JSON APIs and video files.
+
+This document explains how the project is structured, how to set it up locally from start to finish, and where the key pieces live.
+
+---
+
+## Prerequisites (local development)
+
+- Node.js 18+ (for frontend)
+- pnpm or npm (pnpm recommended)
+- Python 3.9+ (for backend)
+- MongoDB (local `mongod` or Atlas)
+- Optional: `ffmpeg` for advanced video processing with OpenCV
+
+---
+
+## Quick overview of important paths
+
+- Frontend root: [frontend](frontend)
+  - Next app folder: [frontend/app](frontend/app)
+  - Frontend config: [frontend/next.config.mjs](frontend/next.config.mjs#L1)
+  - Frontend package.json: [frontend/package.json](frontend/package.json#L1)
+
+- Backend root: [backend](backend)
+  - Flask entry: [backend/run.py](backend/run.py#L1)
+  - Flask app factory: [backend/api/app.py](backend/api/app.py#L1)
+  - Backend config: [backend/api/config.py](backend/api/config.py#L1)
+  - Video routes: [backend/api/routes_video.py](backend/api/routes_video.py#L1)
+  - Coach routes: [backend/api/routes_coach.py](backend/api/routes_coach.py#L1)
+  - Auth routes: [backend/api/routes_auth.py](backend/api/routes_auth.py#L1)
+  - Pydantic schemas: [backend/api/models.py](backend/api/models.py#L1)
+
+- Upload storage folder: [backend/uploads](backend/uploads)
+
+---
+
+## Step-by-step: Setup and run (fresh machine)
+
+1) Clone the repository
+
 ```bash
-curl -X POST http://localhost:5000/api/videos/{video_id}/analyze \
-  -H "Authorization: Bearer YOUR_TOKEN"
+git clone <repo-url> v0
+cd v0
 ```
 
-### Get Results
+2) Backend setup
+
+- Move to backend folder, create a venv, install dependencies:
+
 ```bash
-curl -X GET http://localhost:5000/api/videos/results/{result_id} \
-  -H "Authorization: Bearer YOUR_TOKEN"
+cd backend
+python -m venv .venv
+.
+# Windows PowerShell
+.\.venv\Scripts\Activate.ps1
+# macOS / Linux
+# source .venv/bin/activate
+
+# Install dependencies
+# If you have a `requirements.txt` use:
+pip install -r requirements.txt
+
+# Otherwise install minimal runtime deps:
+pip install flask flask-cors python-dotenv pymongo pydantic bcrypt pyjwt werkzeug
 ```
 
-## Technology Stack
+3) Backend environment
 
-### Backend
-- **Flask**: Lightweight Python web framework
-- **MongoDB**: Document database
-- **MediaPipe**: ML framework for pose detection
-- **OpenCV**: Computer vision library
-- **NumPy**: Numerical computing
-- **PyJWT**: JWT token handling
-- **bcrypt**: Password hashing
+- Create a `.env` file inside `backend/` (or copy from a provided example). Minimum keys:
 
-### Frontend
-- **Next.js 16**: React framework with App Router
-- **TypeScript**: Type-safe JavaScript
-- **Tailwind CSS**: Utility-first CSS framework
-- **shadcn/ui**: Component library
-- **SWR**: Data fetching and caching
+```
+MONGO_URI=mongodb://localhost:27017/football_analysis
+JWT_SECRET=changeme_in_production
+FLASK_ENV=development
+API_HOST=0.0.0.0
+API_PORT=5000
+FRONTEND_URL=http://localhost:3000
+```
 
-## Configuration
+4) Start backend
 
-### Environment Variables
+```bash
+# from /v0/backend (venv active)
+python run.py
+```
 
-**Backend (.env)**
-- `MONGO_URI`: MongoDB connection string
-- `JWT_SECRET`: Secret key for JWT tokens (change in production!)
-- `FLASK_ENV`: Environment (development/production)
-- `API_HOST`: API host (default: 0.0.0.0)
-- `API_PORT`: API port (default: 5000)
-- `FRONTEND_URL`: Frontend URL for CORS
+- The API health endpoint: http://localhost:5000/api/health
 
-**Frontend (.env.local)**
-- `API_URL`: Backend API URL (default: http://localhost:5000)
+5) Frontend setup
 
-## Deployment
+```bash
+cd ../frontend
+pnpm install   # or npm install
+```
 
-### Backend (Python Flask)
-1. Set `FLASK_ENV=production`
-2. Update `JWT_SECRET` with a strong value
-3. Update `MONGO_URI` with production MongoDB connection
-4. Deploy to Heroku, Railway, or any Python hosting
+6) Frontend environment
 
-### Frontend (Next.js)
-1. Update `API_URL` to production backend URL
-2. Run `pnpm build`
-3. Deploy to Vercel, Netlify, or any Node.js hosting
+- Create `frontend/.env.local` (optional) and add the API URL:
 
-## Development Tips
+```
+API_URL=http://localhost:5000
+```
 
-### Debug Mode
-Add debug statements with `console.log("[v0] ...")`
+7) Start frontend
 
-### Testing Uploads
-The system accepts videos up to 500MB. For testing, use short video clips.
+```bash
+pnpm dev   # or npm run dev
+```
 
-### Video Processing
-Frame sampling rate is set to 5 (processes every 5th frame). Adjust in `api/config.py` for performance vs accuracy trade-offs.
+- Frontend dev app: http://localhost:3000 (it may choose a different free port)
 
-## Troubleshooting
+---
 
-### MongoDB Connection Fails
-- Ensure MongoDB is running: `mongod`
-- Check `MONGO_URI` in `.env`
-- For MongoDB Atlas, whitelist your IP
+## Key workflows and where to look
 
-### Video Upload Fails
-- Check video format (MP4, MOV, AVI, MKV)
-- Ensure file size < 500MB
-- Verify permissions on upload folder
+- Registration / Login: [backend/api/routes_auth.py](backend/api/routes_auth.py#L1) and frontend pages under [frontend/app/login](frontend/app/login)
+- Uploading videos: frontend uses `video-upload-form.tsx` in [frontend/components](frontend/components) and calls [POST /api/videos/upload](backend/api/routes_video.py#L1)
+- Video analysis: triggered via [POST /api/videos/{id}/analyze](backend/api/routes_video.py#L1)
+- Coach features: server endpoints under [backend/api/routes_coach.py](backend/api/routes_coach.py#L1) and frontend coach pages under [frontend/app/coach](frontend/app/coach)
+- Video streaming (coach or owner): `GET /api/videos/<video_id>/file` implemented at [backend/api/routes_video.py](backend/api/routes_video.py#L1)
 
-### Analysis Errors
-- Ensure FFmpeg is installed (required by OpenCV)
-- Check video file integrity
-- Verify sufficient disk space for processing
+---
 
-### CORS Issues
-- Check `FRONTEND_URL` in backend config
-- Ensure backend is running on correct port
-- Check browser console for specific errors
+## Role system (short)
 
-## License
+- Roles are stored on the user document in MongoDB as the `role` field (`user` or `coach`). See schema in [backend/api/models.py](backend/api/models.py#L1).
+- JWT tokens include the user role. The auth helper attaches `role` to the token payload at creation in [backend/api/auth.py](backend/api/auth.py#L1).
+- Coach-protected endpoints use a `coach_required` decorator (see [backend/api/auth.py](backend/api/auth.py#L1)).
 
-MIT License - see LICENSE file for details
+To promote a user to coach for testing, update their document in MongoDB:
 
-## Support
+```js
+db.users.updateOne({ email: 'coach@example.com' }, { $set: { role: 'coach' } })
+```
 
-For issues and questions, please refer to the documentation or create an issue in the repository.
+---
+
+## Common issues & tips
+
+- If the frontend reports Turbopack root errors, confirm `frontend/next.config.mjs` is present and `next` is installed inside `frontend`.
+- If the video `View` button returns 404: check the video's `filepath` and `filename` fields in MongoDB and confirm the file exists in `backend/uploads`.
+- Large files: development Flask server isn't optimized for high-throughput streaming. For production, serve videos via a static file server (Nginx, CDN) and store uploads in cloud storage.
+
+---
+
+## Useful commands quick reference
+
+- Start backend (dev):
+  - `cd backend && python run.py`
+- Start frontend (dev):
+  - `cd frontend && pnpm dev`
+- Check API health: `GET http://localhost:5000/api/health`
+- Stream a video (requires JWT): `GET /api/videos/<video_id>/file` with `Authorization: Bearer <token>` header
+
+---
+
+If you'd like, I can:
+
+- Add a one-page diagram of the request flow, or
+- Add a `CONTRIBUTING.md` with development conventions and tests, or
+- Run the backend and confirm a sample video stream endpoint now.
+
+Let me know which you'd prefer.
