@@ -1,9 +1,9 @@
 'use client'
 
 import { useAuth } from '@/lib/auth-context'
-import { useRouter } from 'next/navigation'
+import { useRouter, usePathname } from 'next/navigation'
 import { Button } from '@/components/ui/button'
-import Link from 'next/link'
+import PillNav from '@/components/PillNav'
 
 export function Header() {
   const { user, logout } = useAuth()
@@ -14,19 +14,33 @@ export function Header() {
     router.push('/login')
   }
 
-  return (
-    <header className="border-b border-border bg-card">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex items-center justify-between">
-        <Link href="/dashboard" className="flex items-center gap-2">
-          <div className="w-8 h-8 bg-primary rounded-lg flex items-center justify-center">
-            <span className="text-primary-foreground font-bold text-lg">FA</span>
-          </div>
-          <h1 className="text-xl font-bold text-foreground hidden sm:block">
-            Football Analysis
-          </h1>
-        </Link>
+  const navItems = [
+    { href: '/#hero', label: 'Home' },
+    { href: '/#features', label: 'Features' },
+    { href: '/#how-it-works', label: 'How It Works' }
+  ]
 
-        <div className="flex items-center gap-4">
+  const pathname = usePathname()
+  const showBorder = pathname !== '/'
+
+  return (
+    <header className={`${showBorder ? 'border-b border-border' : ''} bg-card`}>
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex items-center">
+        <div className="w-1/4" />
+
+        <div className="flex-1 flex justify-center">
+          <PillNav
+            logo="/logo.png"
+            logoAlt="Football Analysis"
+            items={navItems}
+            baseColor="#0b0f17"
+            pillColor="#ffffff"
+            pillTextColor="#ffffff"
+            activeHref={typeof window !== 'undefined' ? window.location.pathname + window.location.hash : '/'}
+          />
+        </div>
+
+        <div className="w-1/4 flex items-center justify-end gap-4">
           {user && (
             <>
               <div className="text-right hidden sm:block">

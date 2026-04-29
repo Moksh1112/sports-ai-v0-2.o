@@ -62,11 +62,11 @@ export default function RegisterPage() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-background p-4">
-      <Card className="w-full max-w-md border border-border bg-card">
+    <div className="min-h-screen flex items-center justify-center bg-gradient-to-b from-gray-950 via-gray-900 to-black p-4">
+      <Card className="w-full max-w-md border border-gray-800 bg-gray-900/60 backdrop-blur-lg">
         <div className="p-8">
-          <h1 className="text-3xl font-bold text-foreground mb-2">Create Account</h1>
-          <p className="text-muted-foreground mb-8">Join to start analyzing</p>
+          <h1 className="text-3xl font-bold text-white mb-2">Create Account</h1>
+          <p className="text-gray-300 mb-8">Join to start analyzing</p>
 
           {error && (
             <div className="mb-6 p-4 bg-destructive/10 border border-destructive/20 rounded-lg">
@@ -82,18 +82,17 @@ export default function RegisterPage() {
           <form onSubmit={handleSubmit} className="space-y-4">
             {/* Role Selector */}
             <div>
-              <label className="block text-sm font-medium text-foreground mb-2">
+              <label className="block text-sm font-medium text-gray-200 mb-2">
                 I am a
               </label>
               <div className="grid grid-cols-2 gap-3">
                 <button
                   type="button"
                   onClick={() => setRole('user')}
-                  className={`p-4 rounded-xl border-2 transition-all duration-200 text-center ${
-                    role === 'user'
+                  className={`p-4 rounded-xl border-2 transition-all duration-200 text-center ${role === 'user'
                       ? 'border-blue-500 bg-blue-500/10 text-blue-400 shadow-[0_0_15px_rgba(59,130,246,0.15)]'
                       : 'border-gray-700 bg-gray-900/50 text-gray-400 hover:border-gray-500'
-                  }`}
+                    }`}
                 >
                   <div className="text-2xl mb-1">⚽</div>
                   <div className="font-semibold text-sm">Player</div>
@@ -102,11 +101,10 @@ export default function RegisterPage() {
                 <button
                   type="button"
                   onClick={() => setRole('coach')}
-                  className={`p-4 rounded-xl border-2 transition-all duration-200 text-center ${
-                    role === 'coach'
+                  className={`p-4 rounded-xl border-2 transition-all duration-200 text-center ${role === 'coach'
                       ? 'border-emerald-500 bg-emerald-500/10 text-emerald-400 shadow-[0_0_15px_rgba(16,185,129,0.15)]'
                       : 'border-gray-700 bg-gray-900/50 text-gray-400 hover:border-gray-500'
-                  }`}
+                    }`}
                 >
                   <div className="text-2xl mb-1">📋</div>
                   <div className="font-semibold text-sm">Coach</div>
@@ -116,7 +114,7 @@ export default function RegisterPage() {
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-foreground mb-2">
+              <label className="block text-sm font-medium text-gray-200 mb-2">
                 Full Name (Optional)
               </label>
               <Input
@@ -125,12 +123,12 @@ export default function RegisterPage() {
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
                 disabled={loading}
-                className="w-full"
+                className="w-full text-white placeholder-gray-400"
               />
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-foreground mb-2">
+              <label className="block text-sm font-medium text-gray-200 mb-2">
                 Username
               </label>
               <Input
@@ -140,12 +138,12 @@ export default function RegisterPage() {
                 onChange={(e) => setUsername(e.target.value)}
                 required
                 disabled={loading}
-                className="w-full"
+                className="w-full text-white placeholder-gray-400"
               />
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-foreground mb-2">
+              <label className="block text-sm font-medium text-gray-200 mb-2">
                 Email
               </label>
               <Input
@@ -155,12 +153,12 @@ export default function RegisterPage() {
                 onChange={(e) => setEmail(e.target.value)}
                 required
                 disabled={loading}
-                className="w-full"
+                className="w-full text-white placeholder-gray-400"
               />
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-foreground mb-2">
+              <label className="block text-sm font-medium text-gray-200 mb-2">
                 Password
               </label>
               <Input
@@ -170,12 +168,12 @@ export default function RegisterPage() {
                 onChange={(e) => setPassword(e.target.value)}
                 required
                 disabled={loading}
-                className="w-full"
+                className="w-full text-white placeholder-gray-400"
               />
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-foreground mb-2">
+              <label className="block text-sm font-medium text-gray-200 mb-2">
                 Confirm Password
               </label>
               <Input
@@ -185,28 +183,27 @@ export default function RegisterPage() {
                 onChange={(e) => setConfirmPassword(e.target.value)}
                 required
                 disabled={loading}
-                className="w-full"
+                className="w-full text-white placeholder-gray-400"
               />
             </div>
 
             <Button
               type="submit"
               disabled={loading}
-              className={`w-full text-white ${
-                role === 'coach'
+              className={`w-full text-white ${role === 'coach'
                   ? 'bg-emerald-600 hover:bg-emerald-700'
                   : 'bg-primary hover:bg-primary/90'
-              }`}
+                }`}
             >
               {loading ? 'Creating account...' : `Create ${role === 'coach' ? 'Coach' : 'Player'} Account`}
             </Button>
           </form>
 
-          <p className="mt-6 text-center text-sm text-muted-foreground">
+          <p className="mt-6 text-center text-sm text-gray-300">
             Already have an account?{' '}
             <Link
               href="/login"
-              className="font-medium text-primary hover:underline"
+              className="font-medium text-blue-400 hover:underline"
             >
               Sign in
             </Link>

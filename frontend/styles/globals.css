@@ -119,7 +119,34 @@
   * {
     @apply border-border outline-ring/50;
   }
+
   body {
     @apply bg-background text-foreground;
   }
+}
+
+/* Smooth anchor scrolling */
+html {
+  scroll-behavior: smooth;
+}
+
+/* Ensure any hard-coded light utility classes respect the dark theme when .dark is applied */
+.dark .bg-white {
+  background-color: var(--background) !important;
+}
+
+.dark .text-black {
+  color: var(--foreground) !important;
+}
+
+.dark .border-white {
+  border-color: var(--border) !important;
+}
+
+.dark .bg-slate-50\/50 {
+  background-color: var(--background) !important;
+}
+
+.dark .bg-slate-50 {
+  background-color: var(--background) !important;
 }

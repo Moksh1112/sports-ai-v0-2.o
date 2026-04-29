@@ -1,4 +1,4 @@
-'use client'
+"use client"
 
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
@@ -7,6 +7,7 @@ import { useAuth } from '@/lib/auth-context'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Card } from '@/components/ui/card'
+
 
 export default function LoginPage() {
   const router = useRouter()
@@ -53,11 +54,11 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-background p-4">
-      <Card className="w-full max-w-md border border-border bg-card">
-        <div className="p-8">
-          <h1 className="text-3xl font-bold text-foreground mb-2">Football Analysis</h1>
-          <p className="text-muted-foreground mb-8">Sign in to your account</p>
+    <div className="min-h-screen flex items-center justify-center bg-gradient-to-b from-gray-950 via-gray-900 to-black p-4">
+      <Card className="w-full max-w-md border border-gray-800 bg-gray-900/60 backdrop-blur-lg">
+        <div className="p-8 relative z-10">
+          <h1 className="text-3xl font-bold text-white mb-2">Football Analysis</h1>
+          <p className="text-gray-300 mb-8">Sign in to your account</p>
 
           {error && (
             <div className="mb-6 p-4 bg-destructive/10 border border-destructive/20 rounded-lg">
@@ -72,7 +73,7 @@ export default function LoginPage() {
 
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
-              <label className="block text-sm font-medium text-foreground mb-2">
+              <label className="block text-sm font-medium text-gray-200 mb-2">
                 Email
               </label>
               <Input
@@ -82,12 +83,12 @@ export default function LoginPage() {
                 onChange={(e) => setEmail(e.target.value)}
                 required
                 disabled={loading}
-                className="w-full"
+                className="w-full text-white placeholder-gray-400"
               />
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-foreground mb-2">
+              <label className="block text-sm font-medium text-gray-200 mb-2">
                 Password
               </label>
               <Input
@@ -97,7 +98,7 @@ export default function LoginPage() {
                 onChange={(e) => setPassword(e.target.value)}
                 required
                 disabled={loading}
-                className="w-full"
+                className="w-full text-white placeholder-gray-400"
               />
             </div>
 
@@ -110,11 +111,11 @@ export default function LoginPage() {
             </Button>
           </form>
 
-          <p className="mt-6 text-center text-sm text-muted-foreground">
+          <p className="mt-6 text-center text-sm text-gray-300">
             Don't have an account?{' '}
             <Link
               href="/register"
-              className="font-medium text-primary hover:underline"
+              className="font-medium text-blue-400 hover:underline"
             >
               Sign up
             </Link>
